@@ -1,0 +1,53 @@
+name: WFSL Governance Chain
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  chain:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Governance Chain
+        uses: actions/checkout@v4
+        with:
+          path: wfsl-governance-chain
+
+      - name: Checkout Shell Guard
+        uses: actions/checkout@v4
+        with:
+          repository: Wynergy-Fibre-Solutions/wfsl-shell-guard
+          path: wfsl-shell-guard
+
+      - name: Checkout Evidence Guard
+        uses: actions/checkout@v4
+        with:
+          repository: Wynergy-Fibre-Solutions/wfsl-evidence-guard
+          path: wfsl-evidence-guard
+
+      - name: Checkout Admission Guard
+        uses: actions/checkout@v4
+        with:
+          repository: Wynergy-Fibre-Solutions/wfsl-admission-guard
+          path: wfsl-admission-guard
+
+      - name: Run Shell Guard
+        shell: pwsh
+        working-directory: wfsl-shell-guard
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File .\src\guard.ps1
+
+      - name: Run Evidence Guard (Shell enforced)
+        shell: pwsh
+        working-directory: wfsl-evidence-guard
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1
+
+      - name: Run Admission Guard (Shell enforced)
+        shell: pwsh
+        working-directory: wfsl-admission-guard
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1
